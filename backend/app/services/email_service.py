@@ -1,43 +1,22 @@
-
 import os
-import smtplib
-from email.message import EmailMessage
+import resend
 
 
 def send_email(to_email: str, subject: str, body: str) -> bool:
-    """
-    Send an email using configured SMTP credentials.
-    Returns True if sent successfully, otherwise raises an exception.
-    """
+    api_key = os.getenv("RESEND_API_KEY")
+    sender_email = os.getenv("MAIL_FROM")
 
-    smtp_host = os.getenv("MAIL_SERVER")
-    smtp_port = int(os.getenv("MAIL_PORT", "465"))
-    smtp_username = os.getenv("MAIL_USERNAME")
-    smtp_password = os.getenv("MAIL_PASSWORD")
-    sender_email = os.getenv("MAIL_FROM", smtp_username)
-    use_tls = os.getenv("MAIL_USE_TLS", "false").lower() == "true"
+    if not api_key or not sender_email:
+        raise RuntimeError("Resend email configuration is incomplete.")
 
-    if not all([smtp_host, smtp_username, smtp_password, sender_email]):
-        raise RuntimeError("Email SMTP configuration is incomplete.")
+    resend.api_key = api_key
 
-    message = EmailMessage()
-    message["Subject"] = subject
-    message["From"] = sender_email
-    message["To"] = to_email
-    message.set_content(body)
+    params = {
+        "from": sender_email,
+        "to": [to_email],
+        "subject": subject,
+        "text": body,
+    }
 
-    if use_tls:
-        with smtplib.SMTP(smtp_host, smtp_port, timeout=15) as server:
-            server.ehlo()
-            server.starttls()
-            server.ehlo()
-            server.login(smtp_username, smtp_password)
-            server.send_message(message)
-    else:
-        with smtplib.SMTP_SSL(
-            smtp_host, smtp_port, timeout=15
-        ) as server:
-            server.login(smtp_username, smtp_password)
-            server.send_message(message)
-
+    resend.Emails.send(params)
     return True

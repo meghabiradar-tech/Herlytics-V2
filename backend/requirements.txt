@@ -13,3 +13,4 @@ pwdlib[argon2]
 slowapi
 python-multipart
 google-auth
+requests

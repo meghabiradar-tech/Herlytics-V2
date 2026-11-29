@@ -19,6 +19,8 @@ from app.api.insights import router as insights_router
 from app.api.password_reset import router as password_reset_router
 from app.api.email_verification import router as email_verification_router
 from app.api.her_ai import router as her_ai_router
+from app.database.connection import engine, Base
+from app.models import User, Cycle, Symptom, PasswordReset, EmailVerification
 
 
 limiter = Limiter(key_func=get_remote_address)
@@ -28,6 +30,7 @@ app = FastAPI(
     description="Menstrual Health and Wellness Platform",
     version="1.0.0"
 )
+Base.metadata.create_all(bind=engine)
 
 
 # Profile picture uploads directory

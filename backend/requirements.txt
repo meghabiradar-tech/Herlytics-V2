@@ -10,3 +10,4 @@ httpx
 python-dotenv
 email-validator
 pwdlib[argon2]
+slowapi

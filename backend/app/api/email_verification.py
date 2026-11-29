@@ -15,6 +15,9 @@ from app.services.email_verification import (
     hash_verification_token,
 )
 from app.services.email_service import send_email
+import logging
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/auth", tags=["Email Verification"])
 
@@ -149,11 +152,12 @@ def resend_verification(
             ),
         )
     except Exception:
-        # Invalidate the token if delivery fails.
-        record.used_at = datetime.now(timezone.utc)
-        try:
-            db.commit()
-        except Exception:
-            db.rollback()
+       logger.exception("Verification email delivery failed")
+
+       record.used_at = datetime.now(timezone.utc)
+       try:
+           db.commit()
+       except Exception:
+           db.rollback()
 
     return response

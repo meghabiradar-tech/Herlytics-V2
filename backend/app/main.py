@@ -64,6 +64,7 @@ allowed_origins = [
     "http://localhost:5174",
     "http://127.0.0.1:5173",
     "http://127.0.0.1:5174",
+    "https://herlytics-v2.vercel.app",
 ]
 
 # Add production frontend URL from environment variable

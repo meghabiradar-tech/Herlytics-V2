@@ -14,3 +14,4 @@ slowapi
 python-multipart
 google-auth
 requests
+openai
